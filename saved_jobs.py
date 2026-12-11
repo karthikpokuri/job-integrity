@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash
 from flask_login import login_required, current_user
 
-from database.database import db
+from database import db
 from models.saved_job import SavedJob
 
 
