@@ -12,7 +12,7 @@ from flask_login import (
     current_user
 )
 
-from database.database import db
+from database import db
 from models.employer_job import EmployerJob
 
 from services.detection_engine import analyze_job
