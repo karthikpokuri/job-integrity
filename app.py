@@ -28,7 +28,7 @@ def create_app():
 
     login_manager.init_app(app)
 
-    from models.user import User
+    from user import User
     from models.scan import Scan
     from models.report import ScamReport
     from models.saved_job import SavedJob
