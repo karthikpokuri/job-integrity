@@ -18,7 +18,7 @@ from flask_login import (
 
 from authlib.integrations.flask_client import OAuth
 
-from database.database import db
+from database import db
 from models.user import User
 from models.activity_log import ActivityLog
 
