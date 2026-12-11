@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template
 from flask_login import login_required, current_user
 
-from models.report import ScamReport
+from report import ScamReport
 
 
 my_scam_reports_bp = Blueprint(
