@@ -4,7 +4,7 @@ from flask_login import login_required, current_user
 from urllib.parse import urlparse
 
 from database import db
-from models.scan import Scan
+from scan import Scan
 
 from services.detection_engine import analyze_job
 from services.url_checker import fetch_job_page
