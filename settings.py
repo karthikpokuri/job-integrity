@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, request, jsonify
 from flask_login import login_required, current_user
-from database.database import db
+from database import db
 
 settings_bp = Blueprint("settings", __name__, url_prefix="/settings")
 
