@@ -9,12 +9,12 @@ from flask import (
 
 from flask_login import login_required, current_user
 
-from models.user import User
-from models.scan import Scan
-from models.report import ScamReport
-from models.saved_job import SavedJob
-from models.employer_job import EmployerJob
-from models.activity_log import ActivityLog
+from user import User
+from scan import Scan
+from report import ScamReport
+from saved_job import SavedJob
+from employer_job import EmployerJob
+from activity_log import ActivityLog
 
 from database.database import db
 
