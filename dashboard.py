@@ -20,7 +20,7 @@ def home():
 @login_required
 def dashboard():
 
-    from models.scan import Scan
+    from scan import Scan
 
     scans = Scan.query.filter_by(
         user_id=current_user.id
