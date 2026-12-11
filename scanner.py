@@ -3,7 +3,7 @@ from flask_login import login_required, current_user
 
 from urllib.parse import urlparse
 
-from database.database import db
+from database import db
 from models.scan import Scan
 
 from services.detection_engine import analyze_job
