@@ -1,0 +1,526 @@
+{% extends "base.html" %} {% block title %}Saved Jobs — Job Integrity{% endblock
+%} {% block extra_css %}
+
+<style>
+  .saved-jobs-page {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 20px 0 60px;
+  }
+
+  /* HEADER */
+
+  .saved-jobs-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 26px;
+  }
+
+  .saved-jobs-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    margin-bottom: 10px;
+
+    color: #63f3ff;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+  }
+
+  .saved-jobs-eyebrow span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #63f3ff;
+  }
+
+  .saved-jobs-header h1 {
+    margin: 0;
+    color: #f5f7fa;
+    font-size: clamp(30px, 4vw, 42px);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  .saved-jobs-header p {
+    margin: 10px 0 0;
+    color: #646d75;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* DASHBOARD BUTTON */
+
+  .saved-jobs-dashboard-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-height: 42px;
+    padding: 0 16px;
+
+    background: #11151a;
+    border: 1px solid #303740;
+    border-radius: 10px;
+
+    color: #aeb5bb;
+    text-decoration: none;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    transition: 0.2s ease;
+  }
+
+  .saved-jobs-dashboard-button:hover {
+    color: #63f3ff;
+    border-color: rgba(0, 229, 255, 0.4);
+    background: #161b21;
+    transform: translateY(-1px);
+  }
+
+  /* SUMMARY */
+
+  .saved-jobs-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 18px;
+    padding: 17px 19px;
+
+    background: #11151a;
+    border: 1px solid #242a31;
+    border-radius: 14px;
+  }
+
+  .saved-jobs-summary-label {
+    margin-bottom: 4px;
+    color: #646d75;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+  }
+
+  .saved-jobs-summary-count {
+    color: #f5f7fa;
+    font-size: 23px;
+    font-weight: 900;
+  }
+
+  /* JOB LIST */
+
+  .saved-jobs-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* JOB CARD */
+
+  .saved-job-card {
+    padding: 21px;
+
+    background: #11151a;
+    border: 1px solid #242a31;
+    border-radius: 15px;
+
+    transition:
+      border-color 0.2s ease,
+      transform 0.2s ease,
+      background 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .saved-job-card:hover {
+    background: #13171c;
+    border-color: rgba(0, 229, 255, 0.22);
+    transform: translateY(-1px);
+    box-shadow: 0 14px 35px rgba(0, 0, 0, 0.2);
+  }
+
+  /* JOB TOP */
+
+  .saved-job-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .saved-job-title {
+    margin: 0 0 7px;
+    color: #f5f7fa;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+
+  .saved-job-company {
+    color: #63f3ff;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .saved-job-date {
+    color: #505860;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  /* DESCRIPTION */
+
+  .saved-job-description {
+    max-height: 230px;
+    overflow-y: auto;
+
+    margin-top: 16px;
+    padding: 15px;
+
+    background: #0b0d10;
+    border: 1px solid #20262d;
+    border-radius: 10px;
+
+    color: #aeb6bd;
+    font-size: 12px;
+    line-height: 1.65;
+
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .saved-job-description::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .saved-job-description::-webkit-scrollbar-track {
+    background: #0b0d10;
+  }
+
+  .saved-job-description::-webkit-scrollbar-thumb {
+    background: #303740;
+    border-radius: 10px;
+  }
+
+  /* ACTIONS */
+
+  .saved-job-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+
+    margin-top: 16px;
+  }
+
+  .saved-job-open-button,
+  .saved-job-check-button,
+  .saved-job-delete-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 36px;
+    padding: 0 13px;
+
+    border-radius: 9px;
+
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 800;
+
+    text-decoration: none;
+    cursor: pointer;
+
+    transition: 0.2s ease;
+  }
+
+  /* OPEN */
+
+  .saved-job-open-button {
+    background: rgba(0, 229, 255, 0.06);
+    border: 1px solid rgba(0, 229, 255, 0.22);
+    color: #63f3ff;
+  }
+
+  .saved-job-open-button:hover {
+    background: rgba(0, 229, 255, 0.1);
+    border-color: rgba(0, 229, 255, 0.4);
+  }
+
+  /* CHECK */
+
+  .saved-job-check-button {
+    background: rgba(53, 208, 127, 0.06);
+    border: 1px solid rgba(53, 208, 127, 0.22);
+    color: #35d07f;
+  }
+
+  .saved-job-check-button:hover {
+    background: rgba(53, 208, 127, 0.1);
+    border-color: rgba(53, 208, 127, 0.4);
+  }
+
+  /* DELETE */
+
+  .saved-job-delete-form {
+    margin: 0;
+  }
+
+  .saved-job-delete-button {
+    background: rgba(193, 18, 47, 0.06);
+    border: 1px solid rgba(193, 18, 47, 0.25);
+    color: #e63950;
+  }
+
+  .saved-job-delete-button:hover {
+    background: rgba(193, 18, 47, 0.12);
+    border-color: rgba(193, 18, 47, 0.42);
+  }
+
+  /* EMPTY */
+
+  .saved-job-empty {
+    padding: 70px 20px;
+
+    text-align: center;
+
+    background: #11151a;
+    border: 1px dashed #303740;
+    border-radius: 17px;
+  }
+
+  .saved-job-empty-icon {
+    width: 58px;
+    height: 58px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 0 auto 17px;
+
+    background: rgba(0, 229, 255, 0.05);
+    border: 1px solid rgba(0, 229, 255, 0.16);
+    border-radius: 16px;
+
+    color: #63f3ff;
+    font-size: 23px;
+  }
+
+  .saved-job-empty h2 {
+    margin: 0 0 8px;
+    color: #f5f7fa;
+    font-size: 19px;
+  }
+
+  .saved-job-empty p {
+    max-width: 460px;
+    margin: 0 auto 22px;
+
+    color: #646d75;
+    font-size: 12px;
+    line-height: 1.7;
+  }
+
+  .saved-job-scan-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-height: 42px;
+    padding: 0 18px;
+
+    background: #00afc5;
+    border: 1px solid rgba(0, 229, 255, 0.25);
+    border-radius: 10px;
+
+    color: #020607;
+    text-decoration: none;
+
+    font-size: 11px;
+    font-weight: 900;
+
+    transition: 0.2s ease;
+  }
+
+  .saved-job-scan-button:hover {
+    background: #00e5ff;
+    transform: translateY(-1px);
+  }
+
+  /* RESPONSIVE */
+
+  @media (max-width: 700px) {
+    .saved-jobs-page {
+      padding-top: 10px;
+    }
+
+    .saved-jobs-header {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .saved-jobs-dashboard-button {
+      width: 100%;
+    }
+
+    .saved-job-top {
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .saved-job-date {
+      white-space: normal;
+    }
+
+    .saved-job-actions {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .saved-job-open-button,
+    .saved-job-check-button,
+    .saved-job-delete-button {
+      width: 100%;
+      box-sizing: border-box;
+    }
+  }
+</style>
+
+{% endblock %} {% block content %}
+
+<section class="saved-jobs-page">
+  <!-- HEADER -->
+
+  <div class="saved-jobs-header">
+    <div>
+      <div class="saved-jobs-eyebrow">
+        <span></span>
+
+        JOB INTEGRITY
+      </div>
+
+      <h1>Saved Jobs</h1>
+
+      <p>
+        Keep important job opportunities here and review them whenever you need.
+      </p>
+    </div>
+
+    <a
+      href="{{ url_for('dashboard.dashboard') }}"
+      class="saved-jobs-dashboard-button"
+    >
+      ← Dashboard
+    </a>
+  </div>
+
+  <!-- SUMMARY -->
+
+  <div class="saved-jobs-summary">
+    <div>
+      <div class="saved-jobs-summary-label">SAVED JOBS</div>
+
+      <div class="saved-jobs-summary-count">{{ jobs|length }}</div>
+    </div>
+  </div>
+
+  {% if jobs %}
+
+  <!-- SAVED JOBS -->
+
+  <div class="saved-jobs-list">
+    {% for job in jobs %}
+
+    <article class="saved-job-card">
+      <div class="saved-job-top">
+        <div>
+          <h2 class="saved-job-title">{{ job.job_title }}</h2>
+
+          {% if job.company_name %}
+
+          <div class="saved-job-company">{{ job.company_name }}</div>
+
+          {% endif %}
+        </div>
+
+        {% if job.created_at %}
+
+        <div class="saved-job-date">
+          Saved {{ job.created_at.strftime("%d %b %Y") }}
+        </div>
+
+        {% endif %}
+      </div>
+
+      <!-- DESCRIPTION -->
+
+      <div class="saved-job-description">{{ job.job_description }}</div>
+
+      <!-- ACTIONS -->
+
+      <div class="saved-job-actions">
+        {% if job.job_url %}
+
+        <a
+          href="{{ job.job_url }}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="saved-job-open-button"
+        >
+          Open Job ↗
+        </a>
+
+        {% endif %}
+
+        <a
+          href="{{ url_for('scanner.scanner') }}"
+          class="saved-job-check-button"
+        >
+          Check Job
+        </a>
+
+        <form
+          method="POST"
+          action="{{ url_for('saved_jobs.delete_job', job_id=job.id) }}"
+          class="saved-job-delete-form"
+          onsubmit="return confirm('Remove this saved job?');"
+        >
+          <button type="submit" class="saved-job-delete-button">Remove</button>
+        </form>
+      </div>
+    </article>
+
+    {% endfor %}
+  </div>
+
+  {% else %}
+
+  <!-- EMPTY STATE -->
+
+  <div class="saved-job-empty">
+    <div class="saved-job-empty-icon">★</div>
+
+    <h2>No saved jobs yet</h2>
+
+    <p>
+      Jobs that you want to review later can be saved here. Start by checking a
+      job and save important opportunities.
+    </p>
+
+    <a href="{{ url_for('scanner.scanner') }}" class="saved-job-scan-button">
+      Check a Job →
+    </a>
+  </div>
+
+  {% endif %}
+</section>
+
+{% endblock %}

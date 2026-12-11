@@ -1,0 +1,793 @@
+{% extends "base.html" %} {% block title %}Report Scam | Job Integrity{%
+endblock %} {% block extra_css %}
+
+<style>
+  /* =========================================
+   PAGE
+   ========================================= */
+
+  .report-scam-page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 28px 20px 60px;
+  }
+
+  /* =========================================
+   HEADER
+   ========================================= */
+
+  .report-scam-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 25px;
+    margin-bottom: 28px;
+  }
+
+  .report-scam-heading {
+    min-width: 0;
+  }
+
+  .report-scam-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    margin-bottom: 9px;
+
+    color: #63f3ff;
+
+    font-size: 10px;
+    font-weight: 800;
+
+    text-transform: uppercase;
+    letter-spacing: 0.13em;
+  }
+
+  .report-scam-eyebrow::before {
+    content: "";
+
+    width: 6px;
+    height: 6px;
+
+    border-radius: 50%;
+
+    background: #63f3ff;
+  }
+
+  .report-scam-heading h1 {
+    margin: 0;
+
+    color: #f5f7fa;
+
+    font-size: clamp(28px, 4vw, 36px);
+    font-weight: 800;
+
+    line-height: 1.1;
+  }
+
+  .report-scam-heading p {
+    max-width: 650px;
+
+    margin: 9px 0 0;
+
+    color: #8d969f;
+
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* =========================================
+   BACK BUTTON
+   ========================================= */
+
+  .report-back-btn {
+    flex-shrink: 0;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 10px 15px;
+
+    background: #11151a;
+
+    border: 1px solid #242a31;
+
+    border-radius: 9px;
+
+    color: #dce1e5;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    text-decoration: none;
+
+    transition: 0.2s ease;
+  }
+
+  .report-back-btn:hover {
+    background: #15191e;
+    border-color: #3a424b;
+    transform: translateY(-1px);
+  }
+
+  /* =========================================
+   MAIN LAYOUT
+   ========================================= */
+
+  .report-scam-layout {
+    display: grid;
+
+    grid-template-columns: minmax(0, 1.65fr) minmax(260px, 0.65fr);
+
+    gap: 18px;
+
+    align-items: start;
+  }
+
+  /* =========================================
+   FORM CARD
+   ========================================= */
+
+  .report-form-card {
+    padding: 25px;
+
+    background: #11151a;
+
+    border: 1px solid #242a31;
+
+    border-radius: 16px;
+  }
+
+  .form-card-header {
+    display: flex;
+    align-items: flex-start;
+
+    gap: 13px;
+
+    margin-bottom: 24px;
+  }
+
+  .form-icon {
+    width: 38px;
+    height: 38px;
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 10px;
+
+    background: rgba(193, 18, 47, 0.08);
+
+    border: 1px solid rgba(193, 18, 47, 0.2);
+
+    color: #ff7183;
+
+    font-size: 16px;
+    font-weight: 800;
+  }
+
+  .form-card-header h2 {
+    margin: 0;
+
+    color: #f5f7fa;
+
+    font-size: 17px;
+    font-weight: 800;
+  }
+
+  .form-card-header p {
+    margin: 5px 0 0;
+
+    color: #69727b;
+
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  /* =========================================
+   FORM GRID
+   ========================================= */
+
+  .report-form {
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: 18px;
+  }
+
+  .form-field {
+    min-width: 0;
+  }
+
+  .form-field.full {
+    grid-column: 1 / -1;
+  }
+
+  .form-label {
+    display: block;
+
+    margin-bottom: 7px;
+
+    color: #a5adb5;
+
+    font-size: 10px;
+    font-weight: 800;
+
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+  }
+
+  .form-label span {
+    color: #555e67;
+
+    font-weight: 600;
+
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  .form-input,
+  .form-textarea {
+    width: 100%;
+
+    box-sizing: border-box;
+
+    padding: 12px 13px;
+
+    background: #0b0d10;
+
+    border: 1px solid #242a31;
+
+    border-radius: 9px;
+
+    color: #f5f7fa;
+
+    font-family: inherit;
+    font-size: 12px;
+
+    outline: none;
+
+    transition:
+      border-color 0.2s ease,
+      background 0.2s ease;
+  }
+
+  .form-input {
+    height: 43px;
+  }
+
+  .form-textarea {
+    min-height: 145px;
+
+    resize: vertical;
+
+    line-height: 1.6;
+  }
+
+  .form-input:focus,
+  .form-textarea:focus {
+    background: #0e1115;
+
+    border-color: rgba(0, 229, 255, 0.35);
+
+    box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.05);
+  }
+
+  .form-input::placeholder,
+  .form-textarea::placeholder {
+    color: #4f5861;
+  }
+
+  /* =========================================
+   SUBMIT
+   ========================================= */
+
+  .form-actions {
+    grid-column: 1 / -1;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 15px;
+
+    padding-top: 5px;
+  }
+
+  .form-note {
+    color: #69727b;
+
+    font-size: 10px;
+
+    line-height: 1.5;
+  }
+
+  .submit-report-btn {
+    flex-shrink: 0;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    padding: 12px 19px;
+
+    background: #c1122f;
+
+    border: 1px solid #c1122f;
+
+    border-radius: 9px;
+
+    color: #ffffff;
+
+    font-family: inherit;
+
+    font-size: 11px;
+    font-weight: 800;
+
+    cursor: pointer;
+
+    transition: 0.2s ease;
+  }
+
+  .submit-report-btn:hover {
+    background: #e63950;
+
+    transform: translateY(-1px);
+  }
+
+  /* =========================================
+   SAFETY SIDEBAR
+   ========================================= */
+
+  .safety-card {
+    padding: 22px;
+
+    background: #0b0d10;
+
+    border: 1px solid #242a31;
+
+    border-radius: 15px;
+  }
+
+  .safety-card-header {
+    margin-bottom: 18px;
+  }
+
+  .safety-card-header h2 {
+    margin: 0;
+
+    color: #f5f7fa;
+
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  .safety-card-header p {
+    margin: 6px 0 0;
+
+    color: #69727b;
+
+    font-size: 10px;
+
+    line-height: 1.5;
+  }
+
+  .safety-item {
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: 11px;
+
+    padding: 13px 0;
+
+    border-top: 1px solid #20252b;
+  }
+
+  .safety-item:first-of-type {
+    border-top: 0;
+  }
+
+  .safety-item-icon {
+    width: 29px;
+    height: 29px;
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 8px;
+
+    background: rgba(0, 229, 255, 0.05);
+
+    border: 1px solid rgba(0, 229, 255, 0.12);
+
+    color: #63f3ff;
+
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .safety-item strong {
+    display: block;
+
+    margin-bottom: 3px;
+
+    color: #dce1e5;
+
+    font-size: 11px;
+  }
+
+  .safety-item p {
+    margin: 0;
+
+    color: #69727b;
+
+    font-size: 10px;
+
+    line-height: 1.5;
+  }
+
+  /* =========================================
+   WARNING BOX
+   ========================================= */
+
+  .report-warning {
+    margin-top: 16px;
+
+    padding: 15px;
+
+    background: rgba(245, 185, 66, 0.045);
+
+    border: 1px solid rgba(245, 185, 66, 0.15);
+
+    border-radius: 11px;
+  }
+
+  .report-warning strong {
+    display: block;
+
+    margin-bottom: 5px;
+
+    color: #f5b942;
+
+    font-size: 10px;
+  }
+
+  .report-warning p {
+    margin: 0;
+
+    color: #8d969f;
+
+    font-size: 10px;
+
+    line-height: 1.55;
+  }
+
+  /* =========================================
+   FLASH
+   ========================================= */
+
+  .flash-container {
+    margin-bottom: 18px;
+  }
+
+  .flash-message {
+    padding: 12px 15px;
+
+    margin-bottom: 8px;
+
+    border-radius: 10px;
+
+    font-size: 11px;
+
+    border: 1px solid #242a31;
+  }
+
+  .flash-message.success {
+    color: #70e5a1;
+
+    background: rgba(53, 208, 127, 0.07);
+
+    border-color: rgba(53, 208, 127, 0.2);
+  }
+
+  .flash-message.error {
+    color: #ff7183;
+
+    background: rgba(193, 18, 47, 0.07);
+
+    border-color: rgba(193, 18, 47, 0.2);
+  }
+
+  /* =========================================
+   RESPONSIVE
+   ========================================= */
+
+  @media (max-width: 850px) {
+    .report-scam-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 650px) {
+    .report-scam-page {
+      padding: 22px 15px 45px;
+    }
+
+    .report-scam-header {
+      flex-direction: column;
+    }
+
+    .report-form {
+      grid-template-columns: 1fr;
+    }
+
+    .form-field.full {
+      grid-column: auto;
+    }
+
+    .form-actions {
+      grid-column: auto;
+
+      align-items: stretch;
+
+      flex-direction: column;
+    }
+
+    .submit-report-btn {
+      width: 100%;
+    }
+
+    .report-form-card {
+      padding: 19px;
+    }
+  }
+</style>
+
+{% endblock %} {% block content %}
+
+<div class="report-scam-page">
+  <!-- =========================================
+         HEADER
+         ========================================= -->
+
+  <header class="report-scam-header">
+    <div class="report-scam-heading">
+      <div class="report-scam-eyebrow">Community Safety</div>
+
+      <h1>Report a Scam</h1>
+
+      <p>
+        Help protect other job seekers by reporting suspicious recruitment
+        activity to Job Integrity.
+      </p>
+    </div>
+
+    <a href="{{ url_for('dashboard.dashboard') }}" class="report-back-btn">
+      ← Back to Dashboard
+    </a>
+  </header>
+
+  <!-- =========================================
+         FLASH MESSAGES
+         ========================================= -->
+
+  {% with messages = get_flashed_messages(with_categories=true) %} {% if
+  messages %}
+
+  <div class="flash-container">
+    {% for category, message in messages %}
+
+    <div class="flash-message {{ category }}">{{ message }}</div>
+
+    {% endfor %}
+  </div>
+
+  {% endif %} {% endwith %}
+
+  <!-- =========================================
+         MAIN
+         ========================================= -->
+
+  <div class="report-scam-layout">
+    <!-- =====================================
+             REPORT FORM
+             ===================================== -->
+
+    <section class="report-form-card">
+      <div class="form-card-header">
+        <div class="form-icon">!</div>
+
+        <div>
+          <h2>Suspicious Job Details</h2>
+
+          <p>
+            Provide the information you have about the suspicious advertisement.
+          </p>
+        </div>
+      </div>
+
+      <form
+        method="POST"
+        action="{{ url_for('report_scam.report_scam') }}"
+        class="report-form"
+      >
+        <!-- JOB TITLE -->
+
+        <div class="form-field">
+          <label for="job_title" class="form-label"> Job Title </label>
+
+          <input
+            type="text"
+            id="job_title"
+            name="job_title"
+            class="form-input"
+            value="{{ job_title or '' }}"
+            placeholder="Example: Data Entry Executive"
+            required
+          />
+        </div>
+
+        <!-- COMPANY -->
+
+        <div class="form-field">
+          <label for="company_name" class="form-label">
+            Company Name
+            <span>(optional)</span>
+          </label>
+
+          <input
+            type="text"
+            id="company_name"
+            name="company_name"
+            class="form-input"
+            value="{{ company_name or '' }}"
+            placeholder="Example: ABC Services"
+          />
+        </div>
+
+        <!-- DESCRIPTION -->
+
+        <div class="form-field full">
+          <label for="job_description" class="form-label">
+            Job Description
+          </label>
+
+          <textarea
+            id="job_description"
+            name="job_description"
+            class="form-textarea"
+            placeholder="Paste or describe the job advertisement, salary, recruiter message, contact details and other relevant information..."
+            required
+          >
+{{ job_description or '' }}</textarea
+          >
+        </div>
+
+        <!-- REASON -->
+
+        <div class="form-field full">
+          <label for="reason" class="form-label">
+            Why does this job look suspicious?
+          </label>
+
+          <textarea
+            id="reason"
+            name="reason"
+            class="form-textarea"
+            placeholder="Example: The recruiter asked for a registration fee before joining and promised unusually high earnings..."
+            required
+          >
+{{ reason or '' }}</textarea
+          >
+        </div>
+
+        <!-- ACTIONS -->
+
+        <div class="form-actions">
+          <div class="form-note">
+            Please provide accurate information. Your report will be reviewed by
+            Job Integrity.
+          </div>
+
+          <button type="submit" class="submit-report-btn">
+            Submit Scam Report →
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- =====================================
+             SAFETY INFORMATION
+             ===================================== -->
+
+    <aside>
+      <div class="safety-card">
+        <div class="safety-card-header">
+          <h2>What should you report?</h2>
+
+          <p>Common warning signs of suspicious job offers.</p>
+        </div>
+
+        <div class="safety-item">
+          <div class="safety-item-icon">₹</div>
+
+          <div>
+            <strong> Upfront Payment </strong>
+
+            <p>Registration, processing or training fees before employment.</p>
+          </div>
+        </div>
+
+        <div class="safety-item">
+          <div class="safety-item-icon">!</div>
+
+          <div>
+            <strong> Unrealistic Earnings </strong>
+
+            <p>
+              Very high income promises without reasonable experience or
+              qualifications.
+            </p>
+          </div>
+        </div>
+
+        <div class="safety-item">
+          <div class="safety-item-icon">⚡</div>
+
+          <div>
+            <strong> Urgent Pressure </strong>
+
+            <p>Pressure to join immediately or make a quick payment.</p>
+          </div>
+        </div>
+
+        <div class="safety-item">
+          <div class="safety-item-icon">🔐</div>
+
+          <div>
+            <strong> Sensitive Information </strong>
+
+            <p>Requests for OTPs, passwords, PINs or banking credentials.</p>
+          </div>
+        </div>
+
+        <div class="safety-item">
+          <div class="safety-item-icon">☎</div>
+
+          <div>
+            <strong> Suspicious Contact </strong>
+
+            <p>
+              Unverified recruiters using informal channels or personal
+              accounts.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="report-warning">
+        <strong> Important </strong>
+
+        <p>
+          A report is a safety signal for review. It does not automatically
+          prove that a company or job is fraudulent.
+        </p>
+      </div>
+    </aside>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>{% block title %}Job Integrity{% endblock %}</title>
+
+    <meta
+      name="description"
+      content="Job Integrity - AI-powered fake job detection and employment safety platform"
+    />
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/main.css') }}"
+    />
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/auth.css') }}"
+    />
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/dashboard.css') }}"
+    />
+
+    {% block extra_css %}{% endblock %}
+  </head>
+
+  <body>
+    <!-- BACKGROUND -->
+    <div class="site-background">
+      <div class="background-glow glow-red"></div>
+      <div class="background-glow glow-cyan"></div>
+    </div>
+
+    <!-- NAVBAR -->
+    <header class="navbar">
+      <!-- BRAND -->
+      <a
+        href="{{ url_for('dashboard.home') }}"
+        class="brand"
+        aria-label="Job Integrity"
+      >
+        <!-- FIRST INLINE SHIELD LOGO -->
+        <span class="brand-mark premium-shield">
+          <svg
+            class="brand-shield-svg"
+            viewBox="0 0 64 72"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient
+                id="brandShieldGradient"
+                x1="0"
+                y1="0"
+                x2="1"
+                y2="1"
+              >
+                <stop offset="0%" stop-color="#ff3b55" />
+                <stop offset="48%" stop-color="#c1122f" />
+                <stop offset="100%" stop-color="#00dff5" />
+              </linearGradient>
+
+              <linearGradient
+                id="brandInnerGradient"
+                x1="0"
+                y1="0"
+                x2="1"
+                y2="1"
+              >
+                <stop offset="0%" stop-color="#18232e" />
+                <stop offset="100%" stop-color="#070a0e" />
+              </linearGradient>
+
+              <linearGradient
+                id="brandCheckGradient"
+                x1="0"
+                y1="0"
+                x2="1"
+                y2="1"
+              >
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="35%" stop-color="#63f3ff" />
+                <stop offset="100%" stop-color="#00c8df" />
+              </linearGradient>
+
+              <filter
+                id="brandGlow"
+                x="-50%"
+                y="-50%"
+                width="200%"
+                height="200%"
+              >
+                <feGaussianBlur stdDeviation="1.8" result="blur" />
+
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            <!-- OUTER SHIELD -->
+            <path
+              d="M32 3 L57 12 V33 C57 50 47 62 32 69 C17 62 7 50 7 33 V12 Z"
+              fill="url(#brandShieldGradient)"
+              filter="url(#brandGlow)"
+            />
+
+            <!-- INNER SHIELD -->
+            <path
+              d="M32 9 L51 16 V32 C51 45 43 55 32 62 C21 55 13 45 13 32 V16 Z"
+              fill="url(#brandInnerGradient)"
+              stroke="rgba(255,255,255,0.18)"
+              stroke-width="1"
+            />
+
+            <!-- RED SIDE -->
+            <path
+              d="M32 12 L17 18 V32 C17 44 23 52 32 57"
+              fill="none"
+              stroke="rgba(193,18,47,0.55)"
+              stroke-width="1.3"
+            />
+
+            <!-- CYAN SIDE -->
+            <path
+              d="M32 12 L47 18 V32 C47 44 41 52 32 57"
+              fill="none"
+              stroke="rgba(0,229,255,0.55)"
+              stroke-width="1.3"
+            />
+
+            <!-- CHECK MARK -->
+            <path
+              d="M19 35 L27 43 L45 25"
+              fill="none"
+              stroke="url(#brandCheckGradient)"
+              stroke-width="4.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              filter="url(#brandGlow)"
+            />
+
+            <!-- CHECK HIGHLIGHT -->
+            <path
+              d="M20 34 L27 41 L44 24"
+              fill="none"
+              stroke="rgba(255,255,255,0.42)"
+              stroke-width="1.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </span>
+
+        <!-- BRAND TEXT -->
+        <span class="brand-text">
+          <strong>Job Integrity</strong>
+          <small>EMPLOYMENT SAFETY PLATFORM</small>
+        </span>
+      </a>
+
+      <!-- MOBILE MENU -->
+      <button
+        class="mobile-menu-btn"
+        id="mobileMenuBtn"
+        type="button"
+        aria-label="Open navigation menu"
+      >
+        ☰
+      </button>
+
+      <!-- NAVIGATION -->
+      <nav class="nav-links" id="mainNav">
+        <a href="{{ url_for('dashboard.home') }}"> Home </a>
+
+        {% if current_user.is_authenticated and current_user.role == "admin" %}
+
+        <a href="{{ url_for('admin.admin_dashboard') }}"> Admin </a>
+
+        {% endif %} {% if current_user.is_authenticated %}
+
+        <a href="{{ url_for('dashboard.dashboard') }}"> Dashboard </a>
+
+        <a href="{{ url_for('scanner.scanner') }}"> Check Job </a>
+
+        <a href="{{ url_for('reports.reports') }}"> My Reports </a>
+
+        <a href="{{ url_for('my_scam_reports.my_scam_reports') }}">
+          My Scam Reports
+        </a>
+
+        <a href="{{ url_for('statistics.statistics') }}"> Statistics </a>
+
+        <a href="{{ url_for('safety_center.safety_center') }}">
+          Safety Center
+        </a>
+
+        <a href="{{ url_for('ai_assistant.ai_assistant') }}"> AI Assistant </a>
+
+        <!-- PROFILE -->
+        <a href="{{ url_for('profile.profile') }}"> Profile </a>
+
+        <a href="{{ url_for('settings.settings') }}"> Settings </a>
+
+        <a href="{{ url_for('report_scam.report_scam') }}"> Report Scam </a>
+
+        <a href="{{ url_for('auth.logout') }}"> Logout </a>
+
+        {% else %}
+
+        <a href="{{ url_for('auth.login') }}"> Login </a>
+
+        <a href="{{ url_for('auth.register') }}"> Register </a>
+
+        {% endif %}
+      </nav>
+    </header>
+
+    <!-- PAGE CONTENT -->
+    <main class="page-content">{% block content %}{% endblock %}</main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <p>
+        © 2026 Job Integrity. Protecting job seekers from fraudulent
+        opportunities.
+      </p>
+    </footer>
+
+    <!-- MAIN JS -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+    {% block extra_js %}{% endblock %}
+  </body>
+</html>

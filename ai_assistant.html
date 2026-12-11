@@ -1,0 +1,508 @@
+{% extends "base.html" %} {% block title %} AI Assistant — Job Integrity {%
+endblock %} {% block extra_css %}
+
+<link
+  rel="stylesheet"
+  href="{{ url_for('static', filename='css/dashboard.css') }}"
+/>
+
+<style>
+  .ai-dashboard-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-width: 118px;
+    height: 40px;
+    padding: 0 16px;
+
+    background: #11151a;
+    border: 1px solid #303740;
+    border-radius: 10px;
+
+    color: #f5f7fa;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+
+    transition:
+      background 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .ai-dashboard-button:hover {
+    background: #161b21;
+    border-color: rgba(0, 229, 255, 0.45);
+    color: #63f3ff;
+    transform: translateY(-1px);
+  }
+
+  .ai-dashboard-button:active {
+    transform: translateY(0);
+  }
+
+  .ai-dashboard-button-icon {
+    font-size: 14px;
+    line-height: 1;
+  }
+
+  .ai-assistant-card {
+    margin-top: 24px;
+  }
+
+  .ai-assistant-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .ai-assistant-icon {
+    width: 52px;
+    height: 52px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    background: linear-gradient(
+      135deg,
+      rgba(193, 18, 47, 0.18),
+      rgba(0, 229, 255, 0.08)
+    );
+
+    border: 1px solid #303740;
+    border-radius: 14px;
+
+    color: #63f3ff;
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  .ai-quick-questions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+
+    margin-top: 24px;
+  }
+
+  .ai-quick-questions button {
+    width: 100%;
+    min-height: 44px;
+
+    padding: 10px 14px;
+
+    background: #0d1014;
+    border: 1px solid #242a31;
+    border-radius: 10px;
+
+    color: #dfe5ea;
+
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+
+    cursor: pointer;
+
+    transition:
+      background 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .ai-quick-questions button:hover {
+    background: #14191f;
+    border-color: rgba(0, 229, 255, 0.35);
+    color: #63f3ff;
+    transform: translateY(-1px);
+  }
+
+  /* =========================================
+     CHAT AREA
+     ========================================= */
+  /* =========================================
+   SINGLE CHAT CONTAINER
+   ========================================= */
+
+  .ai-chat-wrapper {
+    margin-top: 22px;
+
+    background: #080a0d;
+
+    border: 1px solid #242a31;
+    border-radius: 20px;
+
+    overflow: hidden;
+
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  }
+
+  /* Conversation area */
+
+  .ai-chat-box {
+    min-height: 260px;
+    max-height: 460px;
+
+    padding: 20px;
+
+    overflow-y: auto;
+
+    background: transparent;
+
+    border: none;
+
+    scroll-behavior: smooth;
+  }
+
+  /* Messages */
+
+  .ai-message {
+    max-width: 78%;
+
+    margin-bottom: 14px;
+    padding: 11px 15px;
+
+    border-radius: 18px;
+
+    font-size: 13px;
+    line-height: 1.55;
+
+    word-wrap: break-word;
+    white-space: pre-wrap;
+  }
+
+  .ai-message.assistant {
+    margin-right: auto;
+    margin-left: 0;
+
+    background: #15191e;
+    color: #dfe5ea;
+
+    border-bottom-left-radius: 6px;
+  }
+
+  .ai-message.user {
+    margin-left: auto;
+    margin-right: 0;
+
+    background: #20262d;
+    color: #f5f7fa;
+
+    border-bottom-right-radius: 6px;
+  }
+
+  /* =========================================
+     CHAT MESSAGES
+     ========================================= */
+
+  .ai-message {
+    max-width: 78%;
+
+    margin-bottom: 14px;
+    padding: 11px 15px;
+
+    border-radius: 18px;
+
+    font-size: 13px;
+    line-height: 1.55;
+
+    word-wrap: break-word;
+    white-space: pre-wrap;
+  }
+
+  /* AI message - left */
+
+  .ai-message.assistant {
+    margin-right: auto;
+    margin-left: 0;
+
+    background: #15191e;
+    color: #dfe5ea;
+
+    border-bottom-left-radius: 5px;
+
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  }
+
+  /* User message - right */
+
+  .ai-message.user {
+    margin-left: auto;
+    margin-right: 0;
+
+    background: #20262d;
+    color: #f5f7fa;
+
+    border-bottom-right-radius: 5px;
+
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  }
+
+  /* =========================================
+     CHAT INPUT
+     ========================================= */
+
+  .ai-input-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    margin: 0 12px 12px;
+
+    padding: 7px 8px 7px 14px;
+
+    background: #15191e;
+
+    border: 1px solid #303740;
+    border-radius: 22px;
+  }
+
+  /* Input */
+
+  .ai-input-form input {
+    flex: 1;
+    min-width: 0;
+
+    height: 38px;
+    padding: 0 6px;
+
+    background: transparent;
+
+    border: none;
+    outline: none;
+
+    color: #f5f7fa;
+
+    font-size: 13px;
+  }
+
+  .ai-input-form input:focus {
+    outline: none;
+    box-shadow: none;
+  }
+
+  /* Send */
+
+  .ai-input-form button {
+    flex-shrink: 0;
+
+    height: 36px;
+    min-width: 68px;
+
+    padding: 0 15px;
+
+    background: #20262d;
+
+    border: 1px solid #3a424b;
+    border-radius: 18px;
+
+    color: #f5f7fa;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+      background 0.2s ease,
+      border-color 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .ai-input-form button:hover {
+    background: #293139;
+    border-color: #505a65;
+
+    transform: translateY(-1px);
+  }
+
+  .ai-input-form button:active {
+    transform: translateY(0);
+  }
+
+  .ai-input-form button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+  }
+  /* =========================================
+     SEND BUTTON
+     ========================================= */
+
+  .ai-input-form button {
+    flex-shrink: 0;
+
+    height: 38px;
+    min-width: 70px;
+
+    padding: 0 16px;
+
+    background: #1a1f25;
+
+    border: 1px solid #343b43;
+    border-radius: 19px;
+
+    color: #e5e7eb;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+      background 0.2s ease,
+      border-color 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .ai-input-form button:hover {
+    background: #252b32;
+    border-color: #4a535d;
+
+    transform: translateY(-1px);
+  }
+
+  .ai-input-form button:active {
+    transform: translateY(0);
+  }
+
+  .ai-input-form button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* =========================================
+     MOBILE
+     ========================================= */
+
+  @media (max-width: 700px) {
+    .ai-quick-questions {
+      grid-template-columns: 1fr;
+    }
+
+    .ai-message {
+      max-width: 92%;
+    }
+
+    .ai-dashboard-button {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .ai-assistant-header {
+      align-items: flex-start;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ai-dashboard-button,
+    .ai-quick-questions button,
+    .ai-input-form button {
+      transition: none;
+    }
+  }
+</style>
+
+{% endblock %} {% block content %}
+
+<section class="dashboard-page">
+  <div class="dashboard-container">
+    <div class="dashboard-header">
+      <div>
+        <span class="dashboard-eyebrow"> JOB INTEGRITY AI </span>
+
+        <h1>AI Assistant</h1>
+
+        <p>
+          Ask questions about suspicious jobs, recruiters and employment safety.
+        </p>
+      </div>
+
+      <a
+        href="{{ url_for('dashboard.dashboard') }}"
+        class="ai-dashboard-button"
+      >
+        <span class="ai-dashboard-button-icon"> ← </span>
+
+        <span> Dashboard </span>
+      </a>
+    </div>
+
+    <div class="ai-assistant-card">
+      <div class="ai-assistant-header">
+        <div class="ai-assistant-icon">AI</div>
+
+        <div>
+          <span class="card-eyebrow"> AI SAFETY ASSISTANT </span>
+
+          <h2>How can I help?</h2>
+
+          <p>
+            Get guidance about fake job warning signs and safe job searching.
+          </p>
+        </div>
+      </div>
+
+      <div class="ai-quick-questions">
+        <button type="button" onclick="askQuickQuestion('Is this job a scam?')">
+          Is this job a scam?
+        </button>
+
+        <button
+          type="button"
+          onclick="askQuickQuestion('What does the risk score mean?')"
+        >
+          What does the risk score mean?
+        </button>
+
+        <button
+          type="button"
+          onclick="
+            askQuickQuestion('Is asking for a registration fee suspicious?')
+          "
+        >
+          Registration fee warning
+        </button>
+
+        <button
+          type="button"
+          onclick="askQuickQuestion('How can I verify a recruiter?')"
+        >
+          Verify recruiter
+        </button>
+      </div>
+
+      <!-- ONE SINGLE CHAT CONTAINER -->
+
+      <div class="ai-chat-wrapper">
+        <div id="aiChatBox" class="ai-chat-box">
+          <div class="ai-message assistant">
+            Hello! I'm the Job Integrity AI Assistant. Ask me anything about job
+            safety.
+          </div>
+        </div>
+
+        <!-- TYPING BAR INSIDE SAME CONTAINER -->
+
+        <form id="aiAssistantForm" class="ai-input-form">
+          <input type="text" id="aiMessage" autocomplete="off" />
+
+          <button type="submit">Send</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %} {% block extra_js %}
+
+<script src="{{ url_for('static', filename='js/ai-assistant.js') }}"></script>
+
+{% endblock %}

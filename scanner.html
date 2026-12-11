@@ -1,0 +1,989 @@
+{% extends "base.html" %} {% block title %}Check Job - Job Integrity{% endblock
+%} {% block extra_css %}
+
+<style>
+  .scanner-page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px 0 60px;
+  }
+
+  .scanner-hero {
+    margin-bottom: 28px;
+  }
+
+  .scanner-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #63f3ff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .scanner-eyebrow span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #63f3ff;
+    box-shadow: 0 0 12px rgba(0, 229, 255, 0.4);
+  }
+
+  .scanner-hero h1 {
+    margin: 0;
+    color: #f5f7fa;
+    font-size: clamp(30px, 4vw, 46px);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  .scanner-hero h1 span {
+    color: #e63950;
+  }
+
+  .scanner-hero p {
+    max-width: 680px;
+    margin: 14px 0 0;
+    color: #8d969f;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .scanner-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(270px, 0.75fr);
+    gap: 22px;
+    align-items: start;
+  }
+
+  .scanner-card {
+    background: #11151a;
+    border: 1px solid #242a31;
+    border-radius: 18px;
+    padding: 28px;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.22);
+  }
+
+  .scanner-card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .scanner-icon {
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    background: rgba(0, 229, 255, 0.07);
+    border: 1px solid rgba(0, 229, 255, 0.18);
+    color: #63f3ff;
+    font-size: 20px;
+  }
+
+  .scanner-card-header h2 {
+    margin: 0 0 5px;
+    color: #f5f7fa;
+    font-size: 18px;
+  }
+
+  .scanner-card-header p {
+    margin: 0;
+    color: #646d75;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .scanner-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .field-label {
+    display: block;
+    margin-bottom: 8px;
+    color: #d9dee3;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .field-label span {
+    color: #646d75;
+    font-weight: 500;
+  }
+
+  .job-input,
+  .job-textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px 16px;
+    background: #0b0d10;
+    border: 1px solid #242a31;
+    border-radius: 12px;
+    color: #f5f7fa;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.6;
+    outline: none;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease,
+      background 0.2s ease;
+  }
+
+  .job-input {
+    height: 46px;
+  }
+
+  .job-textarea {
+    min-height: 300px;
+    resize: vertical;
+  }
+
+  .job-input::placeholder,
+  .job-textarea::placeholder {
+    color: #505860;
+  }
+
+  .job-input:focus,
+  .job-textarea:focus {
+    border-color: rgba(0, 229, 255, 0.45);
+    background: #0d1014;
+    box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.06);
+  }
+
+  .scanner-help {
+    margin-top: 8px;
+    color: #646d75;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .scan-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding-top: 18px;
+    border-top: 1px solid #242a31;
+  }
+
+  .scan-note {
+    color: #646d75;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .scan-button {
+    min-width: 155px;
+    height: 46px;
+    padding: 0 20px;
+    border: 1px solid rgba(0, 229, 255, 0.25);
+    border-radius: 10px;
+    background: #00afc5;
+    color: #020607;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 900;
+    cursor: pointer;
+    transition:
+      transform 0.2s ease,
+      background 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .scan-button:hover {
+    background: #00e5ff;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 25px rgba(0, 229, 255, 0.14);
+  }
+
+  /* RIGHT SIDE */
+
+  .scanner-side-card {
+    background: #0b0d10;
+    border: 1px solid #242a31;
+    border-radius: 16px;
+    padding: 22px;
+  }
+
+  .scanner-side-card + .scanner-side-card {
+    margin-top: 16px;
+  }
+
+  .scanner-side-card h3 {
+    margin: 0 0 7px;
+    color: #f5f7fa;
+    font-size: 14px;
+  }
+
+  .scanner-side-card > p {
+    margin: 0;
+    color: #646d75;
+    font-size: 11px;
+    line-height: 1.6;
+  }
+
+  .factor-list {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    margin-top: 18px;
+  }
+
+  .factor-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+  }
+
+  .factor-icon {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: rgba(193, 18, 47, 0.07);
+    border: 1px solid rgba(193, 18, 47, 0.17);
+    color: #e63950;
+    font-size: 10px;
+    font-weight: 800;
+  }
+
+  .factor-item strong {
+    display: block;
+    margin-bottom: 3px;
+    color: #d9dee3;
+    font-size: 11px;
+  }
+
+  .factor-item span {
+    display: block;
+    color: #646d75;
+    font-size: 10px;
+    line-height: 1.5;
+  }
+
+  .scanner-info {
+    border-color: rgba(0, 229, 255, 0.15);
+    background: linear-gradient(
+      145deg,
+      rgba(0, 229, 255, 0.035),
+      rgba(11, 13, 16, 0.96)
+    );
+  }
+
+  .scanner-info-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 10px;
+    color: #63f3ff;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .scanner-info-label span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #63f3ff;
+  }
+
+  /* RESULT */
+
+  .result-card {
+    margin-top: 22px;
+    padding: 25px;
+    background: #11151a;
+    border: 1px solid #242a31;
+    border-radius: 18px;
+  }
+
+  .result-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 22px;
+  }
+
+  .result-header h2 {
+    margin: 0;
+    color: #f5f7fa;
+    font-size: 18px;
+  }
+
+  .risk-badge {
+    padding: 7px 12px;
+    border-radius: 20px;
+    background: rgba(193, 18, 47, 0.08);
+    border: 1px solid rgba(193, 18, 47, 0.25);
+    color: #e63950;
+    font-size: 10px;
+    font-weight: 800;
+  }
+
+  .result-score {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    padding: 20px;
+    background: #0b0d10;
+    border: 1px solid #242a31;
+    border-radius: 14px;
+  }
+
+  .score-number {
+    min-width: 105px;
+    color: #e63950;
+    font-size: 46px;
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  .score-number small {
+    font-size: 18px;
+    color: #646d75;
+  }
+
+  .score-info h3 {
+    margin: 0 0 6px;
+    color: #f5f7fa;
+    font-size: 14px;
+  }
+
+  .score-info p {
+    margin: 0;
+    color: #646d75;
+    font-size: 11px;
+    line-height: 1.6;
+  }
+
+  /* ML / NLP */
+
+  .scanner-ml-panel {
+    margin-top: 20px;
+    padding: 20px;
+    background: #0b0d10;
+    border: 1px solid rgba(0, 229, 255, 0.16);
+    border-radius: 14px;
+  }
+
+  .scanner-ml-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 16px;
+  }
+
+  .scanner-ml-label {
+    display: block;
+    margin-bottom: 5px;
+    color: #63f3ff;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+  }
+
+  .scanner-ml-header h3 {
+    margin: 0;
+    color: #f5f7fa;
+    font-size: 15px;
+  }
+
+  .scanner-ml-status {
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgba(0, 229, 255, 0.05);
+    border: 1px solid rgba(0, 229, 255, 0.16);
+    color: #63f3ff;
+    font-size: 9px;
+    font-weight: 800;
+  }
+
+  .scanner-ml-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  .scanner-ml-card {
+    padding: 14px;
+    background: #11151a;
+    border: 1px solid #242a31;
+    border-radius: 11px;
+  }
+
+  .scanner-ml-card span {
+    display: block;
+    margin-bottom: 7px;
+    color: #646d75;
+    font-size: 9px;
+  }
+
+  .scanner-ml-card strong {
+    display: block;
+    color: #f5f7fa;
+    font-size: 14px;
+    line-height: 1.3;
+  }
+
+  .risk-factors {
+    margin-top: 20px;
+  }
+
+  .risk-factors h3 {
+    margin: 0 0 12px;
+    color: #f5f7fa;
+    font-size: 13px;
+  }
+
+  .risk-factor {
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    border-radius: 10px;
+    background: rgba(193, 18, 47, 0.05);
+    border: 1px solid rgba(193, 18, 47, 0.14);
+    color: #aeb5bb;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  /* SAVE JOB */
+
+  .save-job-section {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid #242a31;
+  }
+
+  .save-job-section p {
+    margin: 0 0 12px;
+    color: #646d75;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .save-job-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 140px;
+    height: 42px;
+    padding: 0 16px;
+    background: #11151a;
+    border: 1px solid rgba(0, 229, 255, 0.25);
+    border-radius: 10px;
+    color: #63f3ff;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    transition:
+      background 0.2s ease,
+      border-color 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .save-job-button:hover {
+    background: rgba(0, 229, 255, 0.07);
+    border-color: rgba(0, 229, 255, 0.45);
+    transform: translateY(-1px);
+  }
+
+  .saved-jobs-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 8px;
+    min-height: 42px;
+    padding: 0 14px;
+    background: #0b0d10;
+    border: 1px solid #303740;
+    border-radius: 10px;
+    color: #aeb5bb;
+    text-decoration: none;
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  .saved-jobs-link:hover {
+    color: #f5f7fa;
+    border-color: #4a535d;
+  }
+
+  /* FLASH */
+
+  .flash-messages {
+    margin-bottom: 18px;
+  }
+
+  .flash-message {
+    padding: 13px 16px;
+    border-radius: 10px;
+    font-size: 12px;
+  }
+
+  .flash-message.error {
+    color: #e63950;
+    background: rgba(193, 18, 47, 0.07);
+    border: 1px solid rgba(193, 18, 47, 0.22);
+  }
+
+  .flash-message.success {
+    color: #35d07f;
+    background: rgba(53, 208, 127, 0.07);
+    border: 1px solid rgba(53, 208, 127, 0.22);
+  }
+
+  /* RESPONSIVE */
+
+  @media (max-width: 850px) {
+    .scanner-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .scanner-ml-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .scanner-page {
+      padding-top: 10px;
+    }
+
+    .scanner-card {
+      padding: 20px;
+    }
+
+    .scan-actions {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .scan-button {
+      width: 100%;
+    }
+
+    .result-score {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .scanner-ml-header {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .scanner-ml-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .save-job-button,
+    .saved-jobs-link {
+      width: 100%;
+      margin-left: 0;
+      margin-top: 8px;
+    }
+  }
+</style>
+
+{% endblock %} {% block content %}
+
+<div class="scanner-page">
+  <section class="scanner-hero">
+    <div class="scanner-eyebrow">
+      <span></span>
+      AI Job Scanner
+    </div>
+
+    <h1>
+      Check a Job Before You
+      <span>Trust It</span>
+    </h1>
+
+    <p>
+      Enter the job details below. Job Integrity will analyze suspicious
+      patterns and provide a risk assessment to help you make a more informed
+      decision.
+    </p>
+  </section>
+
+  {% with messages = get_flashed_messages(with_categories=true) %} {% if
+  messages %}
+
+  <div class="flash-messages">
+    {% for category, message in messages %}
+
+    <div class="flash-message {{ category }}">{{ message }}</div>
+
+    {% endfor %}
+  </div>
+
+  {% endif %} {% endwith %}
+
+  <div class="scanner-layout">
+    <!-- SCANNER FORM -->
+
+    <section class="scanner-card">
+      <div class="scanner-card-header">
+        <div class="scanner-icon">⌕</div>
+
+        <div>
+          <h2>Analyze Job Advertisement</h2>
+
+          <p>
+            Enter the basic job information and paste the complete description.
+          </p>
+        </div>
+      </div>
+
+      <form
+        method="POST"
+        action="{{ url_for('scanner.scanner') }}"
+        class="scanner-form"
+      >
+        <!-- JOB TITLE -->
+
+        <div>
+          <label for="job_title" class="field-label"> Job Title </label>
+
+          <input
+            type="text"
+            id="job_title"
+            name="job_title"
+            class="job-input"
+            value="{{ job_title or '' }}"
+            placeholder="Example: Data Analyst"
+            required
+          />
+        </div>
+
+        <!-- COMPANY NAME -->
+
+        <div>
+          <label for="company_name" class="field-label">
+            Company Name
+            <span>(optional)</span>
+          </label>
+
+          <input
+            type="text"
+            id="company_name"
+            name="company_name"
+            class="job-input"
+            value="{{ company_name or '' }}"
+            placeholder="Example: ABC Technologies"
+          />
+        </div>
+
+        <!-- JOB DESCRIPTION -->
+
+        <div>
+          <label for="job_text" class="field-label"> Job Description </label>
+
+          <textarea
+            id="job_text"
+            name="job_text"
+            class="job-textarea"
+            placeholder="Paste the complete job description, salary details, requirements, recruiter information, contact details and other information here..."
+            required
+          >
+{{ job_text or '' }}</textarea
+          >
+
+          <div class="scanner-help">
+            More information can help identify more potential warning signs.
+          </div>
+        </div>
+
+        <!-- JOB URL -->
+
+        <div>
+          <label for="job_url" class="field-label">
+            Job URL
+            <span>(optional)</span>
+          </label>
+
+          <input
+            type="url"
+            id="job_url"
+            name="job_url"
+            class="job-input"
+            value="{{ job_url or '' }}"
+            placeholder="https://example.com/job"
+          />
+
+          <div class="scanner-help">
+            If provided, the system can also inspect the webpage content.
+          </div>
+        </div>
+
+        <!-- ACTION -->
+
+        <div class="scan-actions">
+          <div class="scan-note">
+            Analysis is a screening indicator,
+            <br />
+            not a guarantee that a job is fraudulent.
+          </div>
+
+          <button type="submit" class="scan-button">Analyze Job →</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- SIDE PANEL -->
+
+    <aside>
+      <div class="scanner-side-card">
+        <h3>What We Check</h3>
+
+        <p>
+          The scanner looks for common patterns associated with suspicious job
+          advertisements.
+        </p>
+
+        <div class="factor-list">
+          <div class="factor-item">
+            <div class="factor-icon">01</div>
+
+            <div>
+              <strong> Salary Claims </strong>
+
+              <span> Detects potentially unrealistic income promises. </span>
+            </div>
+          </div>
+
+          <div class="factor-item">
+            <div class="factor-icon">02</div>
+
+            <div>
+              <strong> Payment Requests </strong>
+
+              <span> Looks for registration, training or deposit fees. </span>
+            </div>
+          </div>
+
+          <div class="factor-item">
+            <div class="factor-icon">03</div>
+
+            <div>
+              <strong> Urgency Language </strong>
+
+              <span> Identifies pressure to act or join immediately. </span>
+            </div>
+          </div>
+
+          <div class="factor-item">
+            <div class="factor-icon">04</div>
+
+            <div>
+              <strong> Suspicious Claims </strong>
+
+              <span> Checks for guaranteed income and placement claims. </span>
+            </div>
+          </div>
+
+          <div class="factor-item">
+            <div class="factor-icon">05</div>
+
+            <div>
+              <strong> Sensitive Information </strong>
+
+              <span> Flags requests for potentially sensitive details. </span>
+            </div>
+          </div>
+
+          <div class="factor-item">
+            <div class="factor-icon">06</div>
+
+            <div>
+              <strong> Suspicious Links </strong>
+
+              <span>
+                Detects common URL-shortening services that may require
+                additional verification.
+              </span>
+            </div>
+          </div>
+
+          <div class="factor-item">
+            <div class="factor-icon">07</div>
+
+            <div>
+              <strong> Messaging Apps </strong>
+
+              <span>
+                Identifies recruitment through informal WhatsApp or Telegram
+                channels.
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="scanner-side-card scanner-info">
+        <div class="scanner-info-label">
+          <span></span>
+          Important
+        </div>
+
+        <h3>Use the Result Carefully</h3>
+
+        <p>
+          A risk score is a screening signal. Always verify the employer,
+          recruiter and job opportunity independently before sharing money or
+          sensitive information.
+        </p>
+      </div>
+    </aside>
+  </div>
+
+  {% if result %}
+
+  <!-- RESULT -->
+
+  <section class="result-card">
+    <div class="result-header">
+      <h2>Analysis Result</h2>
+
+      <div class="risk-badge">{{ result.risk_level }}</div>
+    </div>
+
+    <!-- OVERALL SCORE -->
+
+    <div class="result-score">
+      <div class="score-number">
+        {{ result.risk_score }}
+
+        <small> % </small>
+      </div>
+
+      <div class="score-info">
+        <h3>{{ result.risk_level }}</h3>
+
+        <p>
+          This score represents the detected risk indicators in the submitted
+          job advertisement.
+        </p>
+      </div>
+    </div>
+
+    <!-- ML / NLP ANALYSIS -->
+
+    <div class="scanner-ml-panel">
+      <div class="scanner-ml-header">
+        <div>
+          <span class="scanner-ml-label"> AI / NLP ANALYSIS </span>
+
+          <h3>Machine Learning Detection</h3>
+        </div>
+
+        <span class="scanner-ml-status">
+          {% if result.ml_prediction == 1 %} Fraud Pattern Detected {% else %}
+          No Strong Fraud Pattern {% endif %}
+        </span>
+      </div>
+
+      <div class="scanner-ml-grid">
+        <div class="scanner-ml-card">
+          <span> ML Prediction </span>
+
+          <strong>
+            {% if result.ml_prediction == 1 %} Fake Job {% else %} Genuine Job
+            {% endif %}
+          </strong>
+        </div>
+
+        <div class="scanner-ml-card">
+          <span> ML Fake Probability </span>
+
+          <strong> {{ result.ml_score }}% </strong>
+        </div>
+
+        <div class="scanner-ml-card">
+          <span> Combined Risk Score </span>
+
+          <strong> {{ result.risk_score }}/95 </strong>
+        </div>
+
+        <div class="scanner-ml-card">
+          <span> Risk Level </span>
+
+          <strong> {{ result.risk_level }} </strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- RISK FACTORS -->
+
+    {% if result.risk_factors %}
+
+    <div class="risk-factors">
+      <h3>Detected Risk Indicators</h3>
+
+      {% for factor in result.risk_factors %}
+
+      <div class="risk-factor">{{ factor }}</div>
+
+      {% endfor %}
+    </div>
+
+    {% endif %}
+
+    <!-- SAVE JOB -->
+
+    <div class="save-job-section">
+      <p>Found an important opportunity? Save this job to review it later.</p>
+
+      <form
+        method="POST"
+        action="{{ url_for('saved_jobs.save_job') }}"
+        style="display: inline"
+      >
+        <input type="hidden" name="job_title" value="{{ job_title or '' }}" />
+
+        <input
+          type="hidden"
+          name="company_name"
+          value="{{ company_name or '' }}"
+        />
+
+        <input
+          type="hidden"
+          name="job_description"
+          value="{{ job_text or '' }}"
+        />
+
+        <input type="hidden" name="job_url" value="{{ job_url or '' }}" />
+
+        <button type="submit" class="save-job-button">★ Save Job</button>
+      </form>
+
+      <a href="{{ url_for('saved_jobs.saved_jobs') }}" class="saved-jobs-link">
+        View Saved Jobs
+      </a>
+    </div>
+  </section>
+
+  {% endif %}
+</div>
+
+{% endblock %}

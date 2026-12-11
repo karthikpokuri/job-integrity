@@ -1,0 +1,1220 @@
+{% extends "base.html" %} {% block title %} Statistics | Job Integrity {%
+endblock %} {% block extra_css %}
+
+<style>
+  .statistics-page {
+    max-width: 1250px;
+    margin: 0 auto;
+    padding: 30px 20px 60px;
+  }
+
+  /* =========================
+       HEADER
+    ========================= */
+
+  .statistics-header {
+    margin-bottom: 28px;
+  }
+
+  .statistics-header .eyebrow {
+    color: #63f3ff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .statistics-header h1 {
+    margin: 0;
+    color: #f5f7fa;
+    font-size: 34px;
+    font-weight: 800;
+  }
+
+  .statistics-header p {
+    margin-top: 10px;
+    max-width: 700px;
+    color: #8d969f;
+    line-height: 1.7;
+    font-size: 14px;
+  }
+
+  /* =========================
+       SUMMARY CARDS
+    ========================= */
+  /* =========================================
+   DASHBOARD STYLE STAT CARDS
+   ========================================= */
+
+  .stats-summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .stats-summary .stat-card {
+    position: relative;
+    min-height: 145px;
+    padding: 18px;
+    background: #11151a;
+    border: 1px solid #242a31;
+    border-radius: 14px;
+    overflow: hidden;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+
+    transition:
+      transform 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .stats-summary .stat-card:hover {
+    transform: translateY(-2px);
+    border-color: #343c45;
+  }
+
+  /* TOP ROW */
+
+  .stats-summary .stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* ICON */
+
+  .stats-summary .stat-icon {
+    width: 34px;
+    height: 34px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 9px;
+
+    font-size: 14px;
+    font-weight: 800;
+
+    background: rgba(0, 229, 255, 0.07);
+    border: 1px solid rgba(0, 229, 255, 0.14);
+    color: #63f3ff;
+  }
+
+  /* LABEL */
+
+  .stats-summary .stat-label {
+    color: #8d969f;
+
+    font-size: 10px;
+    font-weight: 800;
+
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+  }
+
+  /* VALUE */
+
+  .stats-summary .stat-value {
+    margin-top: 8px;
+
+    color: #f5f7fa;
+
+    font-size: 30px;
+    line-height: 1;
+
+    font-weight: 900;
+  }
+
+  /* DESCRIPTION */
+
+  .stats-summary .stat-card p {
+    margin: 7px 0 0;
+
+    color: #69727b;
+
+    font-size: 10px;
+    line-height: 1.4;
+  }
+
+  /* CARD ACCENTS */
+
+  .stats-summary .stat-card.high-risk .stat-icon {
+    color: #ff7183;
+    background: rgba(193, 18, 47, 0.08);
+    border-color: rgba(193, 18, 47, 0.18);
+  }
+
+  .stats-summary .stat-card.medium-risk .stat-icon {
+    color: #f5b942;
+    background: rgba(245, 185, 66, 0.08);
+    border-color: rgba(245, 185, 66, 0.18);
+  }
+
+  .stats-summary .stat-card.average-risk .stat-icon {
+    color: #63f3ff;
+    background: rgba(0, 229, 255, 0.07);
+    border-color: rgba(0, 229, 255, 0.14);
+  }
+
+  /* RESPONSIVE */
+
+  @media (max-width: 950px) {
+    .stats-summary {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .stats-summary {
+      grid-template-columns: 1fr;
+    }
+  }
+  /* =========================
+       CHART GRID
+    ========================= */
+
+  .charts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+
+  .chart-card {
+    min-height: 390px;
+    padding: 24px;
+    background: #11151a;
+    border: 1px solid #242a31;
+    border-radius: 18px;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.18);
+  }
+
+  .chart-card.full-width {
+    grid-column: 1 / -1;
+  }
+
+  .chart-heading {
+    margin-bottom: 20px;
+  }
+
+  .chart-heading h2 {
+    margin: 0;
+    color: #f5f7fa;
+    font-size: 17px;
+    font-weight: 750;
+  }
+
+  .chart-heading p {
+    margin: 7px 0 0;
+    color: #8d969f;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .chart-container {
+    position: relative;
+    width: 100%;
+    height: 290px;
+  }
+
+  .chart-container canvas {
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  /* =========================
+       EMPTY STATE
+    ========================= */
+
+  .charts-empty {
+    padding: 45px 20px;
+    text-align: center;
+    background: #0b0d10;
+    border: 1px dashed #242a31;
+    border-radius: 14px;
+  }
+
+  .charts-empty h3 {
+    margin: 0;
+    color: #f5f7fa;
+    font-size: 16px;
+  }
+
+  .charts-empty p {
+    max-width: 500px;
+    margin: 10px auto 0;
+    color: #8d969f;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .charts-empty a {
+    display: inline-block;
+    margin-top: 18px;
+    padding: 11px 18px;
+    border-radius: 9px;
+    background: #c1122f;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+    transition: 0.2s ease;
+  }
+
+  .charts-empty a:hover {
+    background: #e63950;
+    transform: translateY(-1px);
+  }
+
+  /* =========================
+       ANALYSIS NOTE
+    ========================= */
+
+  .analysis-note {
+    margin-top: 22px;
+    padding: 18px 20px;
+    background: rgba(0, 229, 255, 0.04);
+    border: 1px solid rgba(0, 229, 255, 0.15);
+    border-radius: 14px;
+  }
+
+  .analysis-note strong {
+    color: #63f3ff;
+    font-size: 12px;
+  }
+
+  .analysis-note p {
+    margin: 7px 0 0;
+    color: #8d969f;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  /* =========================
+       RESPONSIVE
+    ========================= */
+
+  @media (max-width: 950px) {
+    .stats-summary {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .charts-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .chart-card.full-width {
+      grid-column: auto;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .statistics-page {
+      padding: 20px 14px 40px;
+    }
+
+    .statistics-header h1 {
+      font-size: 27px;
+    }
+
+    .stats-summary {
+      grid-template-columns: 1fr;
+    }
+
+    .chart-card {
+      min-height: 350px;
+      padding: 18px;
+    }
+
+    .chart-container {
+      height: 250px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+</style>
+
+{% endblock %} {% block content %}
+
+<div class="statistics-page">
+  <!-- =========================
+         HEADER
+    ========================= -->
+
+  <div class="statistics-header">
+    <div class="eyebrow">Job Intelligence</div>
+
+    <h1>Statistics & Analysis</h1>
+
+    <p>
+      Analyze your job screening activity, risk distribution, and detected risk
+      patterns using your actual Job Integrity scan history.
+    </p>
+  </div>
+
+  <!-- =========================
+         SUMMARY CARDS
+    ========================= -->
+
+  <div class="stats-summary">
+    <div class="stat-card">
+      <span> Total Checks </span>
+
+      <strong> {{ total_checks }} </strong>
+
+      <p>Jobs analyzed</p>
+    </div>
+
+    <div class="stat-card">
+      <span> High Risk </span>
+
+      <strong> {{ high_risk }} </strong>
+
+      <p>Requires careful review</p>
+    </div>
+
+    <div class="stat-card">
+      <span> Medium Risk </span>
+
+      <strong> {{ medium_risk }} </strong>
+
+      <p>Needs additional verification</p>
+    </div>
+
+    <div class="stat-card">
+      <span> Average Risk </span>
+
+      <strong> {{ average_risk }}% </strong>
+
+      <p>Across analyzed jobs</p>
+    </div>
+  </div>
+
+  {% if total_checks > 0 %}
+
+  <!-- =========================
+         CHARTS
+    ========================= -->
+
+  <div class="charts-grid">
+    <!-- RISK DISTRIBUTION -->
+
+    <div class="chart-card">
+      <div class="chart-heading">
+        <h2>Risk Distribution</h2>
+
+        <p>Share of analyzed jobs by detected risk level.</p>
+      </div>
+
+      <div class="chart-container">
+        <canvas id="riskPieChart"></canvas>
+      </div>
+    </div>
+
+    <!-- RISK LEVEL COMPARISON -->
+
+    <div class="chart-card">
+      <div class="chart-heading">
+        <h2>Risk Level Comparison</h2>
+
+        <p>Number of jobs detected in each risk category.</p>
+      </div>
+
+      <div class="chart-container">
+        <canvas id="riskBarChart"></canvas>
+      </div>
+    </div>
+
+    <!-- RISK SCORE ANALYSIS -->
+
+    <div class="chart-card full-width">
+      <div class="chart-heading">
+        <h2>Risk Score Analysis</h2>
+
+        <p>Risk score recorded for each analyzed job.</p>
+      </div>
+
+      <div class="chart-container">
+        <canvas id="riskScoreChart"></canvas>
+      </div>
+    </div>
+
+    <!-- RISK TREND -->
+
+    <div class="chart-card full-width">
+      <div class="chart-heading">
+        <h2>Risk Trend</h2>
+
+        <p>Risk score progression across your analyzed jobs.</p>
+      </div>
+
+      <div class="chart-container">
+        <canvas id="riskTrendChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================
+         ANALYSIS NOTE
+    ========================= -->
+
+  <div class="analysis-note">
+    <strong> Analysis Note </strong>
+
+    <p>
+      Risk scores are screening indicators generated by the Job Integrity
+      detection system. They should be used as an additional verification signal
+      and not as definitive proof that a job is fraudulent.
+    </p>
+  </div>
+
+  {% else %}
+
+  <!-- =========================
+         EMPTY STATE
+    ========================= -->
+
+  <div class="charts-empty">
+    <h3>No scan data available yet</h3>
+
+    <p>
+      Analyze a few job descriptions first. Your actual scan results will
+      automatically appear here as charts and statistics.
+    </p>
+
+    <a href="{{ url_for('scanner.scanner') }}"> Check a Job </a>
+  </div>
+
+  {% endif %}
+</div>
+
+{% endblock %} {% block extra_js %} {% if total_checks > 0 %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+
+  /* ================================
+     DATA FROM FLASK
+  ================================= */
+
+     const riskDistribution = {{ risk_distribution | tojson }};
+
+     const riskCounts = {{ risk_counts | tojson }};
+
+     const scanScores = {{ scan_scores | tojson }};
+
+
+  /* ================================
+     JOB INTEGRITY COLORS
+  ================================= */
+
+  const COLORS = {
+
+      crimson: "#E63950",
+
+      crimsonDark: "#C1122F",
+
+      cyan: "#00E5FF",
+
+      cyanSoft: "#63F3FF",
+
+      gold: "#FFC857",
+
+      goldSoft: "#F5B942",
+
+      green: "#35D07F",
+
+      white: "#F5F7FA",
+
+      muted: "#8D969F",
+
+      grid: "rgba(141, 150, 159, 0.10)"
+
+  };
+
+
+
+  /* ================================
+     COMMON CHART SETTINGS
+  ================================= */
+
+  Chart.defaults.color = COLORS.muted;
+
+  Chart.defaults.font.family =
+      "Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
+
+
+
+  /* ================================
+     RISK DISTRIBUTION
+  ================================= */
+
+  new Chart(
+      document.getElementById("riskPieChart"),
+      {
+
+          type: "doughnut",
+
+          data: {
+
+              labels:
+                  Object.keys(riskDistribution),
+
+              datasets: [
+
+                  {
+
+                      data:
+                          Object.values(riskDistribution),
+
+                      backgroundColor: [
+
+                          COLORS.crimson,
+
+                          COLORS.gold,
+
+                          COLORS.green
+
+                      ],
+
+                      borderColor:
+                          "#11151A",
+
+                      borderWidth: 5,
+
+                      hoverOffset: 12
+
+                  }
+
+              ]
+
+          },
+
+          options: {
+
+              responsive: true,
+
+              maintainAspectRatio: false,
+
+              cutout: "62%",
+
+              animation: {
+
+                  animateRotate: true,
+
+                  animateScale: true,
+
+                  duration: 1000
+
+              },
+
+              plugins: {
+
+                  legend: {
+
+                      position: "bottom",
+
+                      labels: {
+
+                          padding: 20,
+
+                          usePointStyle: true,
+
+                          pointStyle: "circle",
+
+                          color:
+                              COLORS.white,
+
+                          font: {
+
+                              size: 12,
+
+                              weight: "600"
+
+                          }
+
+                      }
+
+                  },
+
+                  tooltip: {
+
+                      backgroundColor:
+                          "#080A0D",
+
+                      borderColor:
+                          "#242A31",
+
+                      borderWidth: 1,
+
+                      titleColor:
+                          COLORS.white,
+
+                      bodyColor:
+                          COLORS.muted,
+
+                      padding: 12,
+
+                      cornerRadius: 10
+
+                  }
+
+              }
+
+          }
+
+      }
+  );
+
+
+
+  /* ================================
+     RISK LEVEL BAR CHART
+  ================================= */
+
+  new Chart(
+      document.getElementById("riskBarChart"),
+      {
+
+          type: "bar",
+
+          data: {
+
+              labels:
+                  riskCounts.map(
+                      item => item.level
+                  ),
+
+              datasets: [
+
+                  {
+
+                      label: "Jobs",
+
+                      data:
+                          riskCounts.map(
+                              item => item.count
+                          ),
+
+                      backgroundColor: [
+
+                          COLORS.crimson,
+
+                          COLORS.gold,
+
+                          COLORS.green
+
+                      ],
+
+                      borderRadius: 10,
+
+                      borderSkipped: false,
+
+                      barThickness: 42,
+
+                      hoverBackgroundColor: [
+
+                          "#FF4B63",
+
+                          "#FFD36A",
+
+                          "#51E895"
+
+                      ]
+
+                  }
+
+              ]
+
+          },
+
+          options: {
+
+              responsive: true,
+
+              maintainAspectRatio: false,
+
+              animation: {
+
+                  duration: 1000,
+
+                  easing: "easeOutQuart"
+
+              },
+
+              scales: {
+
+                  x: {
+
+                      grid: {
+
+                          display: false
+
+                      },
+
+                      ticks: {
+
+                          color:
+                              COLORS.white,
+
+                          font: {
+
+                              size: 11,
+
+                              weight: "600"
+
+                          }
+
+                      }
+
+                  },
+
+                  y: {
+
+                      beginAtZero: true,
+
+                      ticks: {
+
+                          precision: 0,
+
+                          color:
+                              COLORS.muted
+
+                      },
+
+                      grid: {
+
+                          color:
+                              COLORS.grid,
+
+                          drawBorder: false
+
+                      }
+
+                  }
+
+              },
+
+              plugins: {
+
+                  legend: {
+
+                      display: false
+
+                  },
+
+                  tooltip: {
+
+                      backgroundColor:
+                          "#080A0D",
+
+                      borderColor:
+                          "#242A31",
+
+                      borderWidth: 1,
+
+                      titleColor:
+                          COLORS.white,
+
+                      bodyColor:
+                          COLORS.muted,
+
+                      padding: 12,
+
+                      cornerRadius: 10
+
+                  }
+
+              }
+
+          }
+
+      }
+  );
+
+
+
+  /* ================================
+     RISK SCORE COLUMN CHART
+  ================================= */
+
+  new Chart(
+      document.getElementById("riskScoreChart"),
+      {
+
+          type: "bar",
+
+          data: {
+
+              labels:
+                  scanScores.map(
+                      item => item.scan
+                  ),
+
+              datasets: [
+
+                  {
+
+                      label: "Risk Score",
+
+                      data:
+                          scanScores.map(
+                              item => item.score
+                          ),
+
+                      backgroundColor:
+                          "rgba(0, 229, 255, 0.75)",
+
+                      borderColor:
+                          COLORS.cyan,
+
+                      borderWidth: 1,
+
+                      borderRadius: 9,
+
+                      borderSkipped: false,
+
+                      hoverBackgroundColor:
+                          COLORS.cyan,
+
+                      barThickness: 28
+
+                  }
+
+              ]
+
+          },
+
+          options: {
+
+              responsive: true,
+
+              maintainAspectRatio: false,
+
+              animation: {
+
+                  duration: 1100,
+
+                  easing: "easeOutQuart"
+
+              },
+
+              scales: {
+
+                  x: {
+
+                      grid: {
+
+                          display: false
+
+                      },
+
+                      ticks: {
+
+                          color:
+                              COLORS.muted,
+
+                          font: {
+
+                              size: 11
+
+                          }
+
+                      }
+
+                  },
+
+                  y: {
+
+                      beginAtZero: true,
+
+                      max: 100,
+
+                      ticks: {
+
+                          color:
+                              COLORS.muted,
+
+                          callback:
+                              function(value) {
+
+                                  return value + "%";
+
+                              }
+
+                      },
+
+                      grid: {
+
+                          color:
+                              COLORS.grid,
+
+                          drawBorder: false
+
+                      }
+
+                  }
+
+              },
+
+              plugins: {
+
+                  legend: {
+
+                      labels: {
+
+                          color:
+                              COLORS.white,
+
+                          usePointStyle: true,
+
+                          font: {
+
+                              weight: "600"
+
+                          }
+
+                      }
+
+                  },
+
+                  tooltip: {
+
+                      backgroundColor:
+                          "#080A0D",
+
+                      borderColor:
+                          COLORS.cyan,
+
+                      borderWidth: 1,
+
+                      titleColor:
+                          COLORS.white,
+
+                      bodyColor:
+                          COLORS.cyanSoft,
+
+                      padding: 12,
+
+                      cornerRadius: 10,
+
+                      callbacks: {
+
+                          label:
+                              function(context) {
+
+                                  return (
+                                      "Risk Score: "
+                                      + context.raw
+                                      + "%"
+                                  );
+
+                              }
+
+                      }
+
+                  }
+
+              }
+
+          }
+
+      }
+  );
+
+
+
+  /* ================================
+     RISK TREND LINE CHART
+  ================================= */
+
+  new Chart(
+      document.getElementById("riskTrendChart"),
+      {
+
+          type: "line",
+
+          data: {
+
+              labels:
+                  scanScores.map(
+                      item => item.scan
+                  ),
+
+              datasets: [
+
+                  {
+
+                      label: "Risk Score",
+
+                      data:
+                          scanScores.map(
+                              item => item.score
+                          ),
+
+                      borderColor:
+                          COLORS.cyan,
+
+                      backgroundColor:
+                          "rgba(0, 229, 255, 0.08)",
+
+                      borderWidth: 3,
+
+                      pointBackgroundColor:
+                          COLORS.crimson,
+
+                      pointBorderColor:
+                          COLORS.white,
+
+                      pointBorderWidth: 2,
+
+                      pointRadius: 5,
+
+                      pointHoverRadius: 8,
+
+                      tension: 0.35,
+
+                      fill: true
+
+                  }
+
+              ]
+
+          },
+
+          options: {
+
+              responsive: true,
+
+              maintainAspectRatio: false,
+
+              animation: {
+
+                  duration: 1200,
+
+                  easing: "easeOutQuart"
+
+              },
+
+              scales: {
+
+                  x: {
+
+                      grid: {
+
+                          display: false
+
+                      },
+
+                      ticks: {
+
+                          color:
+                              COLORS.muted
+
+                      }
+
+                  },
+
+                  y: {
+
+                      beginAtZero: true,
+
+                      max: 100,
+
+                      ticks: {
+
+                          color:
+                              COLORS.muted,
+
+                          callback:
+                              function(value) {
+
+                                  return value + "%";
+
+                              }
+
+                      },
+
+                      grid: {
+
+                          color:
+                              COLORS.grid
+
+                      }
+
+                  }
+
+              },
+
+              plugins: {
+
+                  legend: {
+
+                      labels: {
+
+                          color:
+                              COLORS.white,
+
+                          usePointStyle: true
+
+                      }
+
+                  },
+
+                  tooltip: {
+
+                      backgroundColor:
+                          "#080A0D",
+
+                      borderColor:
+                          COLORS.cyan,
+
+                      borderWidth: 1,
+
+                      titleColor:
+                          COLORS.white,
+
+                      bodyColor:
+                          COLORS.cyanSoft,
+
+                      padding: 12,
+
+                      cornerRadius: 10,
+
+                      callbacks: {
+
+                          label:
+                              function(context) {
+
+                                  return (
+                                      "Risk Score: "
+                                      + context.raw
+                                      + "%"
+                                  );
+
+                              }
+
+                      }
+
+                  }
+
+              }
+
+          }
+
+      }
+  );
+</script>
+
+{% endif %} {% endblock %}

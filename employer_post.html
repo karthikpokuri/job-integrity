@@ -1,0 +1,374 @@
+{% extends "base.html" %} {% block title %} Post Job — Employer Portal {%
+endblock %} {% block extra_css %}
+
+<style>
+  .employer-post-page {
+    min-height: 100vh;
+    padding: 32px 0 60px;
+  }
+
+  .employer-post-container {
+    width: min(900px, calc(100% - 32px));
+    margin: 0 auto;
+  }
+
+  .employer-post-header {
+    margin-bottom: 22px;
+  }
+
+  .employer-post-eyebrow {
+    color: #63f3ff;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+  }
+
+  .employer-post-header h1 {
+    margin: 8px 0 0;
+    color: #f5f7fa;
+    font-size: 30px;
+  }
+
+  .employer-post-header p {
+    margin: 8px 0 0;
+    color: #8d969f;
+    font-size: 13px;
+  }
+
+  .employer-post-card {
+    padding: 24px;
+
+    background: #11151a;
+    border: 1px solid #242a31;
+    border-radius: 16px;
+  }
+
+  .employer-post-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .form-group.full {
+    grid-column: 1 / -1;
+  }
+
+  .form-label {
+    color: #cfd5da;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .form-input,
+  .form-select,
+  .form-textarea {
+    width: 100%;
+    box-sizing: border-box;
+
+    background: #0a0d10;
+    border: 1px solid #303740;
+    border-radius: 10px;
+
+    color: #f5f7fa;
+
+    font-family: inherit;
+    font-size: 12px;
+
+    outline: none;
+
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .form-input,
+  .form-select {
+    height: 44px;
+    padding: 0 13px;
+  }
+
+  .form-textarea {
+    min-height: 220px;
+    padding: 13px;
+    resize: vertical;
+    line-height: 1.6;
+  }
+
+  .form-input::placeholder,
+  .form-textarea::placeholder {
+    color: #555e67;
+  }
+
+  .form-input:focus,
+  .form-select:focus,
+  .form-textarea:focus {
+    border-color: rgba(0, 229, 255, 0.45);
+    box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.05);
+  }
+
+  .form-help {
+    color: #68727c;
+    font-size: 9px;
+    line-height: 1.5;
+  }
+
+  .employer-analysis-note {
+    margin-top: 18px;
+    padding: 14px;
+
+    background: rgba(0, 229, 255, 0.04);
+    border: 1px solid rgba(0, 229, 255, 0.12);
+    border-radius: 10px;
+
+    color: #8d969f;
+    font-size: 10px;
+    line-height: 1.6;
+  }
+
+  .employer-analysis-note strong {
+    color: #63f3ff;
+  }
+
+  .employer-post-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+
+    margin-top: 22px;
+    padding-top: 18px;
+
+    border-top: 1px solid #242a31;
+  }
+
+  .employer-post-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 42px;
+    padding: 0 18px;
+
+    border-radius: 10px;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .employer-post-button.cancel {
+    background: #11151a;
+    border: 1px solid #303740;
+    color: #cfd5da;
+  }
+
+  .employer-post-button.submit {
+    background: #c1122f;
+    border: 1px solid #c1122f;
+    color: #ffffff;
+  }
+
+  .employer-post-button.submit:hover {
+    background: #e63950;
+    border-color: #e63950;
+  }
+
+  .flash-message {
+    margin-bottom: 16px;
+    padding: 12px 14px;
+
+    border-radius: 10px;
+
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .flash-message.success {
+    background: rgba(53, 208, 127, 0.08);
+    border: 1px solid rgba(53, 208, 127, 0.2);
+    color: #35d07f;
+  }
+
+  .flash-message.error {
+    background: rgba(193, 18, 47, 0.08);
+    border: 1px solid rgba(193, 18, 47, 0.25);
+    color: #e63950;
+  }
+
+  @media (max-width: 700px) {
+    .employer-post-page {
+      padding-top: 20px;
+    }
+
+    .employer-post-container {
+      width: min(100% - 20px, 900px);
+    }
+
+    .employer-post-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .form-group.full {
+      grid-column: auto;
+    }
+
+    .employer-post-card {
+      padding: 18px;
+    }
+
+    .employer-post-actions {
+      flex-direction: column-reverse;
+    }
+
+    .employer-post-button {
+      width: 100%;
+    }
+  }
+</style>
+
+{% endblock %} {% block content %}
+
+<section class="employer-post-page">
+  <div class="employer-post-container">
+    <header class="employer-post-header">
+      <div class="employer-post-eyebrow">JOB INTEGRITY / EMPLOYER</div>
+
+      <h1>Post a New Job</h1>
+
+      <p>
+        Add your job information and Job Integrity will automatically analyze it
+        for suspicious signals.
+      </p>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %} {% if
+    messages %} {% for category, message in messages %}
+
+    <div class="flash-message {{ category }}">{{ message }}</div>
+
+    {% endfor %} {% endif %} {% endwith %}
+
+    <div class="employer-post-card">
+      <form method="POST" action="{{ url_for('employer.post_job') }}">
+        <div class="employer-post-grid">
+          <div class="form-group">
+            <label class="form-label" for="job_title"> Job Title </label>
+
+            <input
+              class="form-input"
+              type="text"
+              id="job_title"
+              name="job_title"
+              placeholder="e.g. Data Analyst"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="company_name"> Company Name </label>
+
+            <input
+              class="form-input"
+              type="text"
+              id="company_name"
+              name="company_name"
+              placeholder="e.g. ABC Technologies"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="location"> Location </label>
+
+            <input
+              class="form-input"
+              type="text"
+              id="location"
+              name="location"
+              placeholder="e.g. Hyderabad / Remote"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="salary"> Salary </label>
+
+            <input
+              class="form-input"
+              type="text"
+              id="salary"
+              name="salary"
+              placeholder="e.g. ₹4–6 LPA"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="job_type"> Job Type </label>
+
+            <select class="form-select" id="job_type" name="job_type">
+              <option value="">Select job type</option>
+
+              <option value="Full Time">Full Time</option>
+
+              <option value="Part Time">Part Time</option>
+
+              <option value="Internship">Internship</option>
+
+              <option value="Contract">Contract</option>
+
+              <option value="Remote">Remote</option>
+            </select>
+          </div>
+
+          <div class="form-group full">
+            <label class="form-label" for="job_description">
+              Job Description
+            </label>
+
+            <textarea
+              class="form-textarea"
+              id="job_description"
+              name="job_description"
+              placeholder="Enter responsibilities, requirements, qualifications, hiring process, contact information, and other job details..."
+              required
+            ></textarea>
+
+            <div class="form-help">
+              Provide complete and accurate information. The description will be
+              analyzed for potential risk signals.
+            </div>
+          </div>
+        </div>
+
+        <div class="employer-analysis-note">
+          <strong>Automated analysis:</strong>
+          After submission, Job Integrity checks the listing for suspicious
+          patterns such as payment requests, unrealistic income claims, urgency,
+          personal contact details, sensitive information requests, and other
+          warning signals.
+        </div>
+
+        <div class="employer-post-actions">
+          <a
+            href="{{ url_for('employer.employer_dashboard') }}"
+            class="employer-post-button cancel"
+          >
+            Cancel
+          </a>
+
+          <button type="submit" class="employer-post-button submit">
+            Post & Analyze Job
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
