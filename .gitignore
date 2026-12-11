@@ -1,0 +1,28 @@
+venv/
+__pycache__/
+*.pyc
+.env
+
+# Local databases and backups
+*.db
+*.sqlite
+*.sqlite3
+
+# Development migration/check scripts
+check_counts.py
+check_postgres.py
+check_postgres_counts.py
+check_sqlite.py
+compare_schema.py
+create_activity_logs.py
+create_admin.py
+fix_admin.py
+fix_postgres_sequences.py
+migrate_sqlite_to_postgres.py
+verify_admin_db.py
+
+# IDE / workspace files
+.vscode/
+workspace.json
+workspacememory.md
+graphify-out/
