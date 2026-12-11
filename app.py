@@ -54,21 +54,21 @@ def create_app():
     def healthz():
         return "ok", 200
 
-    from routes.dashboard import dashboard_bp
-    from routes.auth import auth_bp, init_oauth
-    from routes.scanner import scanner_bp
-    from routes.reports import reports_bp
-    from routes.profile import profile_bp
-    from routes.settings import settings_bp
-    from routes.ai_assistant import ai_assistant_bp
-    from routes.statistics import statistics_bp
-    from routes.safety_center import safety_center_bp
-    from routes.report_scam import report_scam_bp
-    from routes.my_scam_reports import my_scam_reports_bp
-    from routes.admin import admin_bp
-    from routes.saved_jobs import saved_jobs_bp
-    from routes.employer import employer_bp
-    from models.activity_log import ActivityLog
+    from dashboard import dashboard_bp
+    from auth import auth_bp, init_oauth
+    from scanner import scanner_bp
+    from reports import reports_bp
+    from profile import profile_bp
+    from settings import settings_bp
+    from ai_assistant import ai_assistant_bp
+    from statistics import statistics_bp
+    from safety_center import safety_center_bp
+    from report_scam import report_scam_bp
+    from my_scam_reports import my_scam_reports_bp
+    from admin import admin_bp
+    from saved_jobs import saved_jobs_bp
+    from employer import employer_bp
+    from activity_log import ActivityLog
     
 
     app.register_blueprint(dashboard_bp)
