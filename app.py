@@ -29,10 +29,10 @@ def create_app():
     login_manager.init_app(app)
 
     from user import User
-    from models.scan import Scan
-    from models.report import ScamReport
-    from models.saved_job import SavedJob
-    from models.employer_job import EmployerJob
+    from scan import Scan
+    from report import ScamReport
+    from saved_job import SavedJob
+    from employer_job import EmployerJob
 
     @login_manager.user_loader
     def load_user(user_id):
