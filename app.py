@@ -5,7 +5,7 @@ from flask import Flask
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from config import Config
-from database.database import db
+from database import db
 
 from flask_login import LoginManager
 
